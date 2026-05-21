@@ -1,0 +1,307 @@
+<!-- 2572020 - Jason Manuel Simadibrata -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Converter - 2572020</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tab-container button {
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            margin-right: 5px;
+            border-radius: 4px;
+        }
+
+        .tab-container button.active-tab {
+            background-color: #e1e1e1;
+            font-weight: bold;
+            border-color: #adadad;
+        }
+
+        .converter-panel { 
+            display: none; 
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+        }
+        
+        .converter-panel.active { 
+            display: block; 
+        }
+        
+        .result-box, .formula-note { 
+            display: none; 
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .result-box {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            font-weight: bold;
+        }
+
+        .formula-note {
+            background-color: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+            font-size: 13px;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+            display: block;
+            margin-top: 5px;
+            height: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        select, input, button.action-btn {
+            padding: 6px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        input {
+            width: 95%;
+        }
+
+        button.action-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 8px 15px;
+        }
+
+        button.action-btn:hover {
+            background-color: #0056b3;
+        }
+
+        button.swap-btn {
+            padding: 4px 10px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+ <h1>Unit Converter</h1>
+    <p>Konversi satuan suhu, panjang, dan berat dengan mudah</p>
+
+    <div class="tab-buttons">
+        <button onclick="gantiTab('suhu')">Suhu</button>
+        <button onclick="gantiTab('panjang')">Panjang</button>
+        <button onclick="gantiTab('berat')">Berat</button>
+    </div>
+
+    <div id="panel-suhu" class="converter-panel active">
+        <h3>Suhu</h3>
+        <div class="form-group">
+            Dari:
+            <select id="dari-suhu">
+                <option value="C">Celsius (°C)</option>
+                <option value="F">Fahrenheit (°F)</option>
+                <option value="K">Kelvin (K)</option>
+            </select>
+            <button onclick="swap('dari-suhu', 'ke-suhu')">Tukar</button>
+            Ke:
+            <select id="ke-suhu">
+                <option value="F">Fahrenheit (°F)</option>
+                <option value="C">Celsius (°C)</option>
+                <option value="K">Kelvin (K)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            Nilai: <br>
+            <input type="number" id="val-suhu" placeholder="Contoh 100">
+            <span id="err-suhu" class="error"></span>
+        </div>
+        <button class="action-btn" onclick="konversi('suhu')">Konversi</button>
+
+        <div id="res-suhu" class="result-box"></div>
+        <div id="form-suhu" class="formula-note"></div>
+    </div>
+
+    <div id="panel-panjang" class="converter-panel">
+        <h3>Panjang</h3>
+        <div class="form-group">
+            Dari:
+            <select id="dari-panjang">
+                <option value="m">Meter (m)</option>
+                <option value="cm">Centimeter (cm)</option>
+                <option value="km">Kilometer (km)</option>
+            </select>
+            <button onclick="swap('dari-panjang', 'ke-panjang')">Tukar</button>
+            Ke:
+            <select id="ke-panjang">
+                <option value="km">Kilometer (km)</option>
+                <option value="m">Meter (m)</option>
+                <option value="cm">Centimeter (cm)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            Nilai: <br>
+            <input type="number" id="val-panjang" placeholder="Contoh 100">
+            <span id="err-panjang" class="error"></span>
+        </div>
+        <button class="action-btn" onclick="konversi('panjang')">Konversi</button>
+
+        <div id="res-panjang" class="result-box"></div>
+        <div id="form-panjang" class="formula-note"></div>
+    </div>
+
+    <div id="panel-berat" class="converter-panel">
+        <h3>Berat</h3>
+        <div class="form-group">
+            Dari:
+            <select id="dari-berat">
+                <option value="kg">Kilogram (kg)</option>
+                <option value="g">Gram (g)</option>
+            </select>
+            <button onclick="swap('dari-berat', 'ke-berat')">Tukar</button>
+            Ke:
+            <select id="ke-berat">
+                <option value="g">Gram (g)</option>
+                <option value="kg">Kilogram (kg)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            Nilai: <br>
+            <input type="number" id="val-berat" placeholder="Contoh 100">
+            <span id="err-berat" class="error"></span>
+        </div>
+        <button class="action-btn" onclick="konversi('berat')">Konversi</button>
+
+        <div id="res-berat" class="result-box"></div>
+        <div id="form-berat" class="formula-note"></div>
+    </div>
+
+    <script>
+        function gantiTab(tabPilihan) {
+            document.getElementById("panel-suhu").classList.remove("active");
+            document.getElementById("panel-panjang").classList.remove("active");
+            document.getElementById("panel-berat").classList.remove("active");
+            document.getElementById("panel-" + tabPilihan).classList.add("active");
+        }
+
+        function swap(idDari, idKe) {
+            const selectDari = document.getElementById(idDari);
+            const selectKe = document.getElementById(idKe);
+            
+            const tmp = selectDari.value; 
+            selectDari.value = selectKe.value;
+            selectKe.value = tmp;
+        }
+
+        function keC(nilai, dari) {
+            if (dari === "C") { return nilai; }
+            if (dari === "F") { return (nilai - 32) * 5 / 9; }
+            if (dari === "K") { return nilai - 273.15; }
+        }
+
+        function dariC(nilai, ke) {
+            if (ke === "C") { return nilai; }
+            if (ke === "F") { return (nilai * 9 / 5) + 32; }
+            if (ke === "K") { return nilai + 273.15; }
+        }
+
+        const keM = { m: 1, cm: 0.01, km: 1000 };
+        const keG = { g: 1, kg: 1000 };
+
+        function konversi(tipe) {
+            const inputAngka = document.getElementById("val-" + tipe).value;
+            const errorSpan = document.getElementById("err-" + tipe);
+            const kotakHasil = document.getElementById("res-" + tipe);
+            const kotakRumus = document.getElementById("form-" + tipe);
+
+            if (inputAngka === "") {
+                errorSpan.innerText = "Nilai tidak boleh kosong!";
+                kotakHasil.style.display = "none";
+                kotakRumus.style.display = "none";
+                return;
+            } else {
+                errorSpan.innerText = "";
+            }
+
+            const nilai = parseFloat(inputAngka);
+            const dari = document.getElementById("dari-" + tipe).value;
+            const ke = document.getElementById("ke-" + tipe).value;
+            let hasil = 0;
+            let rumus = "";
+
+            if (tipe === "suhu") {
+                const nilaiCelsius = keC(nilai, dari); 
+                hasil = dariC(nilaiCelsius, ke);
+                rumus = "Metode: Mengonversi nilai dari satuan awal ke Celsius, lalu dikonversi ke satuan target.";
+            } 
+            else if (tipe === "panjang") {
+                const nilaiMeter = nilai * keM[dari];
+                hasil = nilaiMeter / keM[ke];
+                rumus = `Rumus Perantara Meter:<br>Step 1 (ke m): ${nilai} ${dari} × ${keM[dari]} = ${nilaiMeter} m<br>Step 2 (ke target): ${nilaiMeter} m / ${keM[ke]} = ${hasil} ${ke}`;
+            } 
+            else if (tipe === "berat") {
+                const nilaiGram = nilai * keG[dari];
+                hasil = nilaiGram / keG[ke];
+                rumus = `Rumus Perantara Gram:<br>Step 1 (ke g): ${nilai} ${dari} x ${keG[dari]} = ${nilaiGram} g<br>Step 2 (ke target): ${nilaiGram} g / ${keG[ke]} = ${hasil} ${ke}`; 
+            }
+
+            kotakHasil.innerText = "Hasil: " + hasil + " " + ke;
+            kotakRumus.innerHTML = "<b>Catatan Rumus:</b><br>" + rumus;
+
+            kotakHasil.style.display = "block";
+            kotakRumus.style.display = "block";
+        }
+
+        document.onkeydown = function(event) {
+            if (event.key === "Enter") {r
+                if (document.getElementById("panel-suhu").classList.contains("active")) {
+                    konversi("suhu");
+                } else if (document.getElementById("panel-panjang").classList.contains("active")) {
+                    konversi("panjang");
+                } else if (document.getElementById("panel-berat").classList.contains("active")) {
+                    konversi("berat");
+                }
+            }
+        };
+    </script>
+</body>
+</html>

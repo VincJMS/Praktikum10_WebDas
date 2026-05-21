@@ -1,0 +1,113 @@
+<!-- 2572020 - JAson Manuel Simadibrata -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game - 2572020</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="navbar"> 
+        <div>Waktu: <span id="time-left">30</span>s</div> 
+            <div>Skor: <span id="score">0</span></div> 
+        </div> 
+        <div id="game-area"> 
+            <div id="overlay"> 
+                <div id="game-over-text" class="hidden"></div> 
+                <button id="start-btn">Mulai Bermain</button> 
+                <button id="restart-btn" class="hidden">Restart</button> 
+            </div> 
+        </div> 
+        <script>
+            var score = 0;
+            var timeLeft = 30;
+            var gameTimer;
+            var spawnTimer;
+
+            const gameArea = document.getElementById("game-area");
+            const timeLeftSpan = document.getElementById("time-left");
+            const scoreSpan = document.getElementById("score");
+            const overlay = document.getElementById("overlay");
+            const startBtn = document.getElementById("start-btn");
+            const restartBtn = document.getElementById("restart-btn");
+            const gameOverText = document.getElementById("game-over-text");
+
+            const targetTypes = [
+                { points: 10, size: 120 },
+                { points: 20, size: 100 },
+                { points: 50, size: 80 }
+            ];
+
+            startBtn.onclick = function() {
+                score = 0;
+                timeLeft = 30;
+                scoreSpan.innerText = score;
+                timeLeftSpan.innerText = timeLeft;
+
+                overlay.classList.add("hidden");
+
+                gameTimer = setInterval(function() {
+                    timeLeft = timeLeft - 1;
+                    timeLeftSpan.innerText = timeLeft;
+
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }, 1000);
+
+                spawnTimer = setInterval(createTarget, 500);
+            };
+
+            restartBtn.onclick = function() {
+                location.reload(); 
+            };
+
+            function createTarget() {
+                const target = document.createElement("img");
+                target.src = "mole.png";
+                target.className = "target";
+
+                const nomorAcak = Math.floor(Math.random() * targetTypes.length);
+                const tipeTerpilih = targetTypes[nomorAcak];
+
+                target.style.width = tipeTerpilih.size + "px";
+                target.style.height = tipeTerpilih.size + "px";
+
+                const x = Math.random() * (gameArea.clientWidth - tipeTerpilih.size) + (tipeTerpilih.size / 2);
+                const y = Math.random() * (gameArea.clientHeight - tipeTerpilih.size) + (tipeTerpilih.size / 2);
+
+                target.style.left = x + "px";
+                target.style.top = y + "px";
+
+                gameArea.appendChild(target);
+
+                target.onclick = function() {
+                    score = score + tipeTerpilih.points; 
+                    scoreSpan.innerText = score;skor
+                    target.remove(); 
+                };
+
+                setTimeout(function() {
+                    target.remove();
+                }, 1500);
+            }
+
+            function endGame() {
+                clearInterval(gameTimer);
+                clearInterval(spawnTimer); 
+
+                const semuaSisaTikus = document.querySelectorAll(".target");
+                for (var i = 0; i < semuaSisaTikus.length; i++) {
+                    semuaSisaTikus[i].remove();
+                }
+
+                gameOverText.innerText = "Game Over! Skor Akhir: " + score;
+                gameOverText.classList.remove("hidden");
+                restartBtn.classList.remove("hidden");
+                startBtn.classList.add("hidden");
+                overlay.classList.remove("hidden");
+            }
+        </script>
+    </body>
+</html>
